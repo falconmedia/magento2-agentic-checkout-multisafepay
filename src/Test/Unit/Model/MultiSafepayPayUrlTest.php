@@ -18,7 +18,7 @@ use Magento\Sales\Api\OrderPaymentRepositoryInterface;
 use Magento\Sales\Model\Order;
 use Magento\Sales\Model\Order\Payment;
 use MultiSafepay\ConnectCore\Service\PaymentLink;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class MultiSafepayPayUrlTest extends TestCase
@@ -56,7 +56,7 @@ class MultiSafepayPayUrlTest extends TestCase
 
     public function testApiFailureBecomesLocalizedException(): void
     {
-        $paymentLink = $this->createMock(PaymentLink::class);
+        $paymentLink = $this->createStub(PaymentLink::class);
         $paymentLink->method('getPaymentLinkFromOrder')->willReturn('');
         $paymentLink->method('getPaymentLinkByOrder')->willThrowException(new \RuntimeException('timeout'));
         $repository = $this->createMock(OrderPaymentRepositoryInterface::class);
@@ -69,6 +69,7 @@ class MultiSafepayPayUrlTest extends TestCase
     /**
      * @dataProvider closedOrders
      */
+    #[DataProvider('closedOrders')]
     public function testNonPayableOrderGetsTheStoreUrl(string $state, float $invoiced): void
     {
         $paymentLink = $this->createMock(PaymentLink::class);
@@ -80,7 +81,7 @@ class MultiSafepayPayUrlTest extends TestCase
 
         $this->assertSame(
             self::BASE,
-            $this->provider($paymentLink, $this->createMock(OrderPaymentRepositoryInterface::class), $url)
+            $this->provider($paymentLink, $this->createStub(OrderPaymentRepositoryInterface::class), $url)
                 ->getPayUrl($this->order($state, $invoiced))
         );
     }
@@ -97,13 +98,13 @@ class MultiSafepayPayUrlTest extends TestCase
 
     public function testUnsavedOrderIsRejected(): void
     {
-        $order = $this->createMock(Order::class);
+        $order = $this->createStub(Order::class);
         $order->method('getEntityId')->willReturn(null);
 
         $this->expectException(LocalizedException::class);
         $this->provider(
-            $this->createMock(PaymentLink::class),
-            $this->createMock(OrderPaymentRepositoryInterface::class)
+            $this->createStub(PaymentLink::class),
+            $this->createStub(OrderPaymentRepositoryInterface::class)
         )->getPayUrl($order);
     }
 
@@ -129,10 +130,10 @@ class MultiSafepayPayUrlTest extends TestCase
     private function provider(
         PaymentLink $paymentLink,
         OrderPaymentRepositoryInterface $repository,
-        ?MockObject $url = null
+        ?Url $url = null
     ): MultiSafepayPayUrl {
-        $factory = $this->createMock(UrlFactory::class);
-        $factory->method('create')->willReturn($url ?? $this->createMock(Url::class));
+        $factory = $this->createStub(UrlFactory::class);
+        $factory->method('create')->willReturn($url ?? $this->createStub(Url::class));
 
         return new MultiSafepayPayUrl($paymentLink, $repository, $factory);
     }
@@ -142,12 +143,12 @@ class MultiSafepayPayUrlTest extends TestCase
         float $invoiced = 0.0,
         ?Payment $payment = null
     ): Order {
-        $order = $this->createMock(Order::class);
+        $order = $this->createStub(Order::class);
         $order->method('getEntityId')->willReturn(12);
         $order->method('getStoreId')->willReturn(4);
         $order->method('getState')->willReturn($state);
         $order->method('getTotalInvoiced')->willReturn($invoiced);
-        $order->method('getPayment')->willReturn($payment ?? $this->createMock(Payment::class));
+        $order->method('getPayment')->willReturn($payment ?? $this->createStub(Payment::class));
 
         return $order;
     }
