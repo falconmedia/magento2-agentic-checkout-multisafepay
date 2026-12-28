@@ -6,7 +6,7 @@ MultiSafepay payment page as the order permalink. No card data passes through th
 
 ## Requirements
 
-- `falconmedia/magento2-agentic-checkout` ^0.2
+- `falconmedia/magento2-agentic-checkout` ^0.2 || ^0.3
 - `multisafepay/magento2-core` ^3.21 (part of `multisafepay/magento2`), configured with a working API key
 
 ## Installation
